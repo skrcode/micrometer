@@ -166,6 +166,25 @@ public final class Tags implements Iterable<Tag> {
         return new Tags(sortedSet, sortedIndex);
     }
 
+    private Tags merge(Tag tag) {
+        int index = Arrays.binarySearch(this.sortedSet, 0, this.length, tag);
+        if (index >= 0) {
+            if (this.length == 1 && this.sortedSet[index].equals(tag)) {
+                return this;
+            }
+            Tag[] sortedSet = Arrays.copyOf(this.sortedSet, this.length);
+            sortedSet[index] = tag;
+            return new Tags(sortedSet, this.length);
+        }
+
+        int insertionIndex = -index - 1;
+        Tag[] sortedSet = new Tag[this.length + 1];
+        System.arraycopy(this.sortedSet, 0, sortedSet, 0, insertionIndex);
+        sortedSet[insertionIndex] = tag;
+        System.arraycopy(this.sortedSet, insertionIndex, sortedSet, insertionIndex + 1, this.length - insertionIndex);
+        return new Tags(sortedSet, sortedSet.length);
+    }
+
     /**
      * Return a new {@code Tags} instance by merging this collection and the specified
      * key/value pair.
@@ -174,7 +193,7 @@ public final class Tags implements Iterable<Tag> {
      * @return a new {@code Tags} instance
      */
     public Tags and(String key, String value) {
-        return and(Tag.of(key, value));
+        return merge(Tag.of(key, value));
     }
 
     /**
@@ -199,6 +218,9 @@ public final class Tags implements Iterable<Tag> {
     public Tags and(Tag @Nullable ... tags) {
         if (blankVarargs(tags)) {
             return this;
+        }
+        if (tags.length == 1) {
+            return merge(tags[0]);
         }
         return and(toTags(tags));
     }

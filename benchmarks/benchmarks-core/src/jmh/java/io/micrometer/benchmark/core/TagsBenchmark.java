@@ -49,6 +49,8 @@ public class TagsBenchmark {
 
     static final Tag[] unorderedTagsSet2 = new Tag[] { Tag.of("key1", "value"), Tag.of("key0", "value") };
 
+    static final Tags tagsSet10 = Tags.of(orderedTagsSet10);
+
     @Benchmark
     public Tags tagsOfOrderedTagsSet10() {
         return Tags.of(orderedTagsSet10);
@@ -87,6 +89,16 @@ public class TagsBenchmark {
     @Benchmark
     public Tags dotAnd() {
         return Tags.of("key", "value").and("key2", "value2", "key3", "value3", "key4", "value4", "key5", "value5");
+    }
+
+    @Benchmark
+    public Tags andSingleNewTag() {
+        return tagsSet10.and("key10", "value");
+    }
+
+    @Benchmark
+    public Tags andSingleReplacementTag() {
+        return tagsSet10.and("key5", "replacement");
     }
 
     public static void main(String[] args) throws RunnerException {
