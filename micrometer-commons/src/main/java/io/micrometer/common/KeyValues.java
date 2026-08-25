@@ -171,6 +171,25 @@ public final class KeyValues implements Iterable<KeyValue> {
         return new KeyValues(sortedSet, sortedIndex);
     }
 
+    private KeyValues merge(KeyValue keyValue) {
+        int index = Arrays.binarySearch(this.sortedSet, 0, this.length, keyValue);
+        if (index >= 0) {
+            if (this.length == 1 && this.sortedSet[index].equals(keyValue)) {
+                return this;
+            }
+            KeyValue[] sortedSet = Arrays.copyOf(this.sortedSet, this.length);
+            sortedSet[index] = keyValue;
+            return new KeyValues(sortedSet, this.length);
+        }
+
+        int insertionIndex = -index - 1;
+        KeyValue[] sortedSet = new KeyValue[this.length + 1];
+        System.arraycopy(this.sortedSet, 0, sortedSet, 0, insertionIndex);
+        sortedSet[insertionIndex] = keyValue;
+        System.arraycopy(this.sortedSet, insertionIndex, sortedSet, insertionIndex + 1, this.length - insertionIndex);
+        return new KeyValues(sortedSet, sortedSet.length);
+    }
+
     /**
      * Return a new {@code KeyValues} instance by merging this collection and the
      * specified key/value pair.
@@ -179,7 +198,7 @@ public final class KeyValues implements Iterable<KeyValue> {
      * @return a new {@code KeyValues} instance
      */
     public KeyValues and(String key, String value) {
-        return and(KeyValue.of(key, value));
+        return merge(KeyValue.of(key, value));
     }
 
     /**
@@ -204,6 +223,9 @@ public final class KeyValues implements Iterable<KeyValue> {
     public KeyValues and(KeyValue @Nullable ... keyValues) {
         if (isEmptyVarargs(keyValues)) {
             return this;
+        }
+        if (keyValues.length == 1) {
+            return merge(keyValues[0]);
         }
         return and(toKeyValues(keyValues));
     }

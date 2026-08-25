@@ -167,6 +167,18 @@ class TagsTest {
     }
 
     @Test
+    void andSingleTagShouldInsertOrReplaceAtTheSortedPosition() {
+        Tags source = Tags.of("b", "2", "d", "4");
+
+        assertTags(source.and("a", "1"), "a", "1", "b", "2", "d", "4");
+        assertTags(source.and(Tag.of("c", "3")), "b", "2", "c", "3", "d", "4");
+        assertTags(source.and("d", "updated"), "b", "2", "d", "updated");
+        assertTags(source.and("z", "26"), "b", "2", "d", "4", "z", "26");
+        Tags singleton = Tags.of("only", "value");
+        assertThat(singleton.and("only", "value")).isSameAs(singleton);
+    }
+
+    @Test
     void andKeyValuesShouldReturnNewInstanceWithAddedTags() {
         Tags source = Tags.of("t1", "v1");
         Tags merged = source.and("t2", "v2", "t3", "v3");

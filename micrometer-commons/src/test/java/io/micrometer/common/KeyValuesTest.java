@@ -177,6 +177,18 @@ class KeyValuesTest {
     }
 
     @Test
+    void andSingleKeyValueShouldInsertOrReplaceAtTheSortedPosition() {
+        KeyValues source = KeyValues.of("b", "2", "d", "4");
+
+        assertKeyValues(source.and("a", "1"), "a", "1", "b", "2", "d", "4");
+        assertKeyValues(source.and(KeyValue.of("c", "3")), "b", "2", "c", "3", "d", "4");
+        assertKeyValues(source.and("d", "updated"), "b", "2", "d", "updated");
+        assertKeyValues(source.and("z", "26"), "b", "2", "d", "4", "z", "26");
+        KeyValues singleton = KeyValues.of("only", "value");
+        assertThat(singleton.and("only", "value")).isSameAs(singleton);
+    }
+
+    @Test
     void andKeyValuesShouldReturnNewInstanceWithAddedKeyValues() {
         KeyValues source = KeyValues.of("t1", "v1");
         KeyValues merged = source.and("t2", "v2", "t3", "v3");

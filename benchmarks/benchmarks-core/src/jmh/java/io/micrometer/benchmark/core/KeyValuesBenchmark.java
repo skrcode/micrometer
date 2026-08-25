@@ -53,6 +53,8 @@ public class KeyValuesBenchmark {
     static final KeyValue[] unorderedKeyValuesSet2 = new KeyValue[] { KeyValue.of("key1", "value"),
             KeyValue.of("key0", "value") };
 
+    static final KeyValues keyValuesSet10 = KeyValues.of(orderedKeyValuesSet10);
+
     @Benchmark
     public KeyValues KeyValuesOfOrderedKeyValuesSet10() {
         return KeyValues.of(orderedKeyValuesSet10);
@@ -91,6 +93,16 @@ public class KeyValuesBenchmark {
     @Benchmark
     public KeyValues dotAnd() {
         return KeyValues.of("key", "value").and("key2", "value2", "key3", "value3", "key4", "value4", "key5", "value5");
+    }
+
+    @Benchmark
+    public KeyValues andSingleNewKeyValue() {
+        return keyValuesSet10.and("key10", "value");
+    }
+
+    @Benchmark
+    public KeyValues andSingleReplacementKeyValue() {
+        return keyValuesSet10.and("key5", "replacement");
     }
 
     public static void main(String[] args) throws RunnerException {
